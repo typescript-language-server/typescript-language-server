@@ -14,7 +14,7 @@ import { URI } from 'vscode-uri';
 import { ResponseError } from 'vscode-languageserver';
 import type lsp from 'vscode-languageserver';
 import type { DocumentUri } from 'vscode-languageserver-textdocument';
-import { type CancellationToken, CancellationTokenSource } from 'vscode-jsonrpc';
+import { type CancellationToken, CancellationTokenSource } from 'vscode-languageserver-protocol';
 import { type LspDocument, LspDocuments } from './document.js';
 import * as fileSchemes from './configuration/fileSchemes.js';
 import * as languageModeIds from './configuration/languageIds.js';
