@@ -23,21 +23,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: ${{ steps.release.outputs.release_created }}
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - name: Setup pnpm, Node.js and install dependencies
         if: ${{ steps.release.outputs.release_created }}
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        if: ${{ steps.release.outputs.release_created }}
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: 24.22.3
-          registry-url: https://registry.npmjs.org
-          cache: pnpm
-          package-manager-cache: false  # never use caching in release builds
+          runtime: node@24.22.3
+          cache: false  # never use caching in release builds
+          require-lockfile: true
 
       - name: Lint and Test
         if: ${{ steps.release.outputs.release_created }}
-        run: pnpm install && pnpm build && pnpm lint
+        run: pnpm build && pnpm lint
 
+      # pnpm's Node.js runtime doesn't include npm; pnpm publish handles OIDC trusted publishing itself.
       - name: Publish to NPM
         if: ${{ steps.release.outputs.release_created }}
-        run: npm publish
+        run: pnpm publish

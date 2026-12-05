@@ -14,21 +14,18 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
-        node-version: [22.x, 24.x]
+        node-version: [22, 24]
     runs-on: ${{ matrix.os }}
     env:
       CI: true
     name: ${{ matrix.os }} (Node.js ${{ matrix.node-version }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - name: Setup node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - name: Setup pnpm, Node.js and install dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: pnpm
-      - name: pnpm install
-        run: pnpm install
+          runtime: node@${{ matrix.node-version }}
+          cache: true
       - name: build
         run: pnpm build
       - name: Type check
@@ -36,5 +33,5 @@ jobs:
       - name: Unittest
         run: pnpm test
       - name: Lint
-        if: ${{ matrix.node-version == '24.x' }}
+        if: ${{ matrix.node-version == 24 }}
         run: pnpm lint
