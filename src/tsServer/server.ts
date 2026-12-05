@@ -10,7 +10,7 @@
  */
 
 import * as lsp from 'vscode-languageserver';
-import type { CancellationToken } from 'vscode-jsonrpc';
+import type { CancellationToken } from 'vscode-languageserver-protocol';
 import { type RequestItem, RequestQueue, RequestQueueingType } from './requestQueue.js';
 import { ServerResponse, type ServerType, type TypeScriptRequestTypes } from '../typescriptService.js';
 import { CommandTypes, EventName, type ts } from '../ts-protocol.js';

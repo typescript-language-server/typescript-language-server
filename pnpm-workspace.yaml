@@ -4,9 +4,6 @@ packages:
 minimumReleaseAgeExclude:
   - semver@7.8.1
 
-overrides:
-  vscode-jsonrpc: ^10.0.2
-
 blockExoticSubdeps: true
 # Match the 3-day minimum release age enforced by the Renovate preset
 # (security:minimumReleaseAgeNpm). Value is in minutes.

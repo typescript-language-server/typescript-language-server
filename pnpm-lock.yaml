@@ -162,9 +162,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  vscode-jsonrpc: ^10.0.2
-
 importers:
 
   .:
@@ -256,9 +253,6 @@ importers:
       vitest:
         specifier: ^5.1.0
         version: 5.1.0(@types/node@22.20.5)(@vitest/coverage-v8@5.1.0)(vite@8.3.7(@types/node@22.20.5)(terser@5.51.2))
-      vscode-jsonrpc:
-        specifier: ^10.0.2
-        version: 10.0.2
       vscode-languageserver:
         specifier: ^11.0.2
         version: 11.0.2
