@@ -16,6 +16,7 @@
     - [Workspace commands \(`workspace/executeCommand`\)](#workspace-commands-workspaceexecutecommand)
         - [Go to Source Definition](#go-to-source-definition)
         - [Apply Refactoring](#apply-refactoring)
+        - [Select Refactoring (client-handled)](#select-refactoring-client-handled)
         - [Organize Imports](#organize-imports)
         - [Rename File](#rename-file)
         - [Send Tsserver Command](#send-tsserver-command)
@@ -147,6 +148,39 @@ Response:
 ```ts
 void
 ```
+
+#### Select Refactoring (client-handled)
+
+Unlike `_typescript.applyRefactoring`, `_typescript.selectRefactoring` is not handled by the language server. The server includes it in a `textDocument/codeAction` response for a refactor with `inlineable: false`; the client must intercept the command and show the available refactoring actions.
+
+The code action command has this shape:
+
+```ts
+{
+    command: '_typescript.selectRefactoring'
+    arguments: [
+        tsp.ApplicableRefactorInfo,  // Includes name, description and actions
+        tsp.FileRangeRequestArgs,    // File and range from the original request
+    ]
+}
+```
+
+After the user selects one of `refactor.actions`, call the server's `_typescript.applyRefactoring` command with the selected action:
+
+```ts
+{
+    command: '_typescript.applyRefactoring'
+    arguments: [
+        {
+            ...args,
+            refactor: refactor.name,
+            action: action.name,
+        },
+    ]
+}
+```
+
+The client is also responsible for handling `editor.action.showReferences` when it executes a reference code lens. See [Code Lenses](#code-lenses-textdocumentcodelens).
 
 #### Organize Imports
 
