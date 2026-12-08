@@ -12,7 +12,7 @@
   "engines": {
     "node": ">=22.22.2"
   },
-  "packageManager": "pnpm@12.24.0",
+  "packageManager": "pnpm@12.25.1",
   "files": [
     "lib"
   ],
@@ -49,13 +49,13 @@
     "cross-env": "^10.1.0",
     "fs-extra": "^11.4.1",
     "husky": "^9.1.7",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "p-debounce": "^6.0.0",
     "package-up": "^5.0.0",
     "rimraf": "^6.1.4",
-    "rollup": "^4.68.9",
+    "rollup": "^4.69.2",
     "semver": "^7.8.6",
     "size-limit": "^14.3.0",
     "source-map-support": "^0.5.21",
