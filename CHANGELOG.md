@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [6.1.1](https://github.com/typescript-language-server/typescript-language-server/compare/v6.1.0...v6.1.1) (2026-12-08)
+
+
+### Refactors
+
+* remove client-handled _typescript.selectRefactoring command ([#1180](https://github.com/typescript-language-server/typescript-language-server/issues/1180)) ([2f1106e](https://github.com/typescript-language-server/typescript-language-server/commit/2f1106ed06ced4525a59b564341cf7a0a4276446))
+
 ## [6.1.0](https://github.com/typescript-language-server/typescript-language-server/compare/v6.0.3...v6.1.0) (2026-11-12)
 
 
