@@ -21,35 +21,20 @@ export function provideRefactors(
 ): lsp.CodeAction[] {
     const actions: lsp.CodeAction[] = [];
     for (const refactor of refactors) {
-        if (refactor.inlineable === false) {
-            actions.push(asSelectRefactoring(refactor, args));
-        } else {
-            const relevantActions = refactor.actions.filter(action => {
-                if (action.notApplicableReason && !features.codeActionDisabledSupport) {
-                    return false;
-                }
-                if (action.isInteractive && (!features.moveToFileCodeActionSupport || action.name !== 'Move to file')) {
-                    return false;
-                }
-                return true;
-            });
-            for (const action of relevantActions) {
-                actions.push(asApplyRefactoring(action, refactor, args));
+        const relevantActions = refactor.actions.filter(action => {
+            if (action.notApplicableReason && !features.codeActionDisabledSupport) {
+                return false;
             }
+            if (action.isInteractive && (!features.moveToFileCodeActionSupport || action.name !== 'Move to file')) {
+                return false;
+            }
+            return true;
+        });
+        for (const action of relevantActions) {
+            actions.push(asApplyRefactoring(action, refactor, args));
         }
     }
     return actions;
-}
-
-export function asSelectRefactoring(
-    refactor: ts.server.protocol.ApplicableRefactorInfo,
-    args: ts.server.protocol.FileRangeRequestArgs,
-): lsp.CodeAction {
-    return lsp.CodeAction.create(
-        refactor.description,
-        lsp.Command.create(refactor.description, Commands.SELECT_REFACTORING, refactor, args),
-        lsp.CodeActionKind.Refactor,
-    );
 }
 
 export function asApplyRefactoring(
