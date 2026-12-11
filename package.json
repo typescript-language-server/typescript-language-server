@@ -12,7 +12,7 @@
   "engines": {
     "node": ">=22.22.2"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.27.0",
   "files": [
     "lib"
   ],
@@ -33,10 +33,10 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^29.0.3",
-    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-commonjs": "^29.1.0",
+    "@rollup/plugin-json": "^6.2.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
-    "@rollup/plugin-terser": "^1.0.2",
+    "@rollup/plugin-terser": "^1.1.0",
     "@rollup/plugin-typescript": "^12.3.1",
     "@size-limit/file": "^14.3.0",
     "@types/fs-extra": "^11.0.4",
@@ -45,7 +45,7 @@
     "@types/which": "^3.0.4",
     "@vitest/coverage-v8": "5.1.2",
     "commander": "^15.1.0",
-    "concurrently": "^10.0.7",
+    "concurrently": "^10.1.0",
     "cross-env": "^10.1.0",
     "fs-extra": "^11.4.1",
     "husky": "^9.1.7",
@@ -55,7 +55,7 @@
     "p-debounce": "^6.0.0",
     "package-up": "^5.0.0",
     "rimraf": "^6.1.4",
-    "rollup": "^4.69.2",
+    "rollup": "^4.70.0",
     "semver": "^7.8.6",
     "size-limit": "^14.3.0",
     "source-map-support": "^0.5.21",
