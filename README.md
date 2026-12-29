@@ -9,6 +9,7 @@
 - [What is it, exactly?](#what-is-it-exactly)
 - [Installing](#installing)
 - [Running the language server](#running-the-language-server)
+- [Workspace trust](#workspace-trust)
 - [CLI Options](#cli-options)
 - [Configuration](#configuration)
 - [Features](#features)
@@ -53,6 +54,14 @@ npm install -g typescript-language-server typescript@6
 ```
 typescript-language-server --stdio
 ```
+
+## Workspace trust
+
+**Only start the server in workspaces that you trust.** By default it runs the TypeScript version installed in the workspace, which means that it executes code from the workspace as soon as it's initialized, before any file is opened.
+
+The server can't tell whether a workspace is trusted, since LSP has no standard way to convey that. It's up to the client (an editor or a coding agent, for example) to decide that before starting the server.
+
+See [how the TypeScript version is selected](./docs/configuration.md#typescript-version-selection) for the locations that are checked and how to use a specific TypeScript installation instead.
 
 ## CLI Options
 
