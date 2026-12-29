@@ -257,6 +257,12 @@ Some of the preferences can be controlled through the `workspace/didChangeConfig
  * @default false
  */
 completions.completeFunctionCalls: boolean;
+// Set to false to hide diagnostics for this language, including its JSX or TSX files.
+// Other features such as completions remain available. Defaults to true.
+[language].validate.enable: boolean;
+// Display style errors (6133, 6138, 6192, 6196, 7027, 7028, 7029, 7030) as warnings.
+// Existing hints and unrelated errors keep their severity. Defaults to false.
+[language].reportStyleChecksAsWarnings: boolean;
 // Diagnostics code to be omitted when reporting diagnostics.
 // See https://github.com/microsoft/TypeScript/blob/master/src/compiler/diagnosticMessages.json for a full list of valid codes.
 diagnostics.ignoredCodes: number[];

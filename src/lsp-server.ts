@@ -114,6 +114,7 @@ export class LspServer {
             this.tsClient,
             this.features,
             this.logger,
+            this.fileConfigurationManager,
         );
         this.codeActionsManager = new CodeActionManager(
             this.tsClient,
@@ -528,11 +529,7 @@ export class LspServer {
 
     didChangeConfiguration(params: lsp.DidChangeConfigurationParams): void {
         this.fileConfigurationManager.setWorkspaceConfiguration((params.settings || {}) as WorkspaceConfiguration);
-        const ignoredDiagnosticCodes =
-            this.fileConfigurationManager.workspaceConfiguration.diagnostics?.ignoredCodes || [];
-        this.tsClient.interruptGetErr(() =>
-            this.diagnosticsManager.updateIgnoredDiagnosticCodes(ignoredDiagnosticCodes),
-        );
+        this.tsClient.interruptGetErr(() => this.diagnosticsManager.updateConfiguration());
     }
 
     didOpenTextDocument(params: lsp.DidOpenTextDocumentParams): void {

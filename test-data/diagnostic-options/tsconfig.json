@@ -1,0 +1,7 @@
+{
+    "compilerOptions": {
+        "noUnusedLocals": true,
+        "noEmit": true,
+        "types": []
+    }
+}

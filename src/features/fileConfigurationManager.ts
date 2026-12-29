@@ -103,6 +103,10 @@ export interface WorkspaceConfiguration {
 export interface WorkspaceConfigurationLanguageOptions {
     format?: ts.server.protocol.FormatCodeSettings;
     inlayHints?: TypeScriptInlayHintsPreferences;
+    validate?: {
+        enable?: boolean;
+    };
+    reportStyleChecksAsWarnings?: boolean;
     implementationsCodeLens?: {
         enabled?: boolean;
     };
