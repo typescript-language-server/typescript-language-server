@@ -15,10 +15,10 @@ import { ConsoleLogger } from '../utils/logger.js';
 const logger = new ConsoleLogger();
 const createdFolders: string[] = [];
 
-function createWorkspace(typescriptVersion: string, files: string[]): string {
+function createWorkspace(typescriptVersion: string, files: string[], modulesFolder = 'node_modules'): string {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'tsls-version-provider-'));
     createdFolders.push(workspace);
-    const packageFolder = path.join(workspace, 'node_modules', 'typescript');
+    const packageFolder = path.join(workspace, modulesFolder, 'typescript');
     fs.mkdirSync(path.join(packageFolder, 'lib'), { recursive: true });
     fs.writeFileSync(
         path.join(packageFolder, 'package.json'),
@@ -41,6 +41,15 @@ describe('getWorkspaceVersion', () => {
         const workspace = createWorkspace('5.9.2', ['tsserver.js']);
         const result = new TypeScriptVersionProvider(undefined, logger).getWorkspaceVersion([workspace]);
         expect(result.version?.versionString).toBe('5.9.2');
+        expect(result.unusable).toEqual([]);
+    });
+
+    it('resolves the TypeScript from the Yarn SDKs', () => {
+        const workspace = createWorkspace('5.9.2-sdk', ['tsserver.js'], '.yarn/sdks');
+        const result = new TypeScriptVersionProvider(undefined, logger).getWorkspaceVersion([workspace]);
+        expect(result.version?.tsServerPath).toBe(
+            path.join(workspace, '.yarn', 'sdks', 'typescript', 'lib', 'tsserver.js'),
+        );
         expect(result.unusable).toEqual([]);
     });
 
