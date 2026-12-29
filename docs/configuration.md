@@ -7,6 +7,7 @@
     - [`supportsHoverVerbosity` option](#supportsHoverVerbosity-option)
     - [`supportsMoveToFileCodeAction` option](#supportsmovetofilecodeaction-option)
     - [`tsserver` options](#tsserver-options)
+    - [TypeScript version selection](#typescript-version-selection)
     - [`preferences` options](#preferences-options)
   - [workspace/didChangeConfiguration](#workspacedidchangeconfiguration)
 <!--toc:end-->
@@ -111,6 +112,23 @@ Specifies additional options related to the internal `tsserver` process, like tr
 **useSyntaxServer** [string] Whether a dedicated server is launched to more quickly handle syntax related operations, such as computing diagnostics or code folding. **Default**: `'auto'`. Allowed values:
   - `'auto'`: Spawn both a full server and a lighter weight server dedicated to syntax operations. The syntax server is used to speed up syntax operations and provide IntelliSense while projects are loading.
   - `'never'`: Don't use a dedicated syntax server. Use a single server to handle all IntelliSense operations.
+
+### TypeScript version selection
+
+The server uses the first valid TypeScript installation that it finds, in this order:
+
+1. The one specified in `tsserver.path`.
+2. The one in the workspace. The server checks the following locations in the workspace root and then in each of its parent directories, and only considers the first one that exists:
+    - `node_modules/typescript/lib`
+    - `.vscode/pnpify/typescript/lib`
+    - `.yarn/sdks/typescript/lib`
+    - `.pnpm/sdks/typescript/lib`
+3. The one specified in `tsserver.fallbackPath`.
+4. The one that the server itself resolves, for example when `typescript` is installed globally next to `typescript-language-server`.
+
+The `tsserver.js` file of the selected installation is executed when the server is initialized, so using the workspace version means executing code from the workspace. Only start the server in [workspaces that you trust](../README.md#workspace-trust).
+
+To use a specific installation instead of the one in the workspace, set `tsserver.path` to an absolute path of an installation outside of the workspace. If the path is not valid, the server logs a warning and continues with the workspace lookup. Setting `tsserver.fallbackPath` doesn't prevent the workspace version from being used.
 
 ### `preferences` options
 
