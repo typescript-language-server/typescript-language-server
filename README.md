@@ -61,7 +61,7 @@ typescript-language-server --stdio
 
 The server can't tell whether a workspace is trusted, since LSP has no standard way to convey that. It's up to the client (an editor or a coding agent, for example) to decide that before starting the server.
 
-See [how the TypeScript version is selected](./docs/configuration.md#typescript-version-selection) for the locations that are checked and how to use a specific TypeScript installation instead.
+See [how the TypeScript version is selected](./docs/configuration.md#typescript-version-selection) for the locations that are checked and how to prevent the workspace version from being used.
 
 ## CLI Options
 
