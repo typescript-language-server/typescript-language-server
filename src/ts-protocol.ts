@@ -418,6 +418,12 @@ interface TsserverOptions {
      */
     fallbackPath?: string;
     /**
+     * Never use the TypeScript installed in the workspace or in any of its parent directories, also when `.path` isn't set or valid.
+     *
+     * @default false
+     */
+    ignoreWorkspaceVersion?: boolean;
+    /**
      * The verbosity of logging the tsserver communication through the LSP messages.
      * This doesn't affect the file logging.
      * @default 'off'

@@ -105,6 +105,8 @@ Specifies additional options related to the internal `tsserver` process, like tr
 
 **fallbackPath** [string] The path to the `tsserver.js` file or the typescript lib directory to use when `tsserver.path` is unspecified/invalid and the `tsserver` isn't available via the current workspace. For example: `/Users/me/typescript/lib/tsserver.js`. Note: The path should point at the `[...]/typescript/lib/tssserver.js` file or the `[...]/typescript/lib/` directory and not the shell script (`[...]/node_modules/.bin/tsserver`) but for backward-compatibility reasons, the server will try to do the right thing even when passed a path to the shell script. **Default**: `undefined`
 
+**ignoreWorkspaceVersion** [boolean] Never use the TypeScript installed in the workspace or in any of its parent directories, also when `tsserver.path` is unspecified/invalid. See [TypeScript version selection](#typescript-version-selection). **Default**: `false`
+
 **trace** [string] The verbosity of logging of the tsserver communication. Delivered through the LSP messages and not related to file logging. Allowed values are: `'off'`, `'messages'`, `'verbose'`. **Default**: `'off'`
 
 **useClientFileWatcher** [boolean] Use client's file watcher instead of TypeScript's built-in one. Requires TypeScript 5.4.4+ in the workspace. **Default**: `false`
@@ -118,7 +120,7 @@ Specifies additional options related to the internal `tsserver` process, like tr
 The server uses the first valid TypeScript installation that it finds, in this order:
 
 1. The one specified in `tsserver.path`.
-2. The one in the workspace. The server checks the following locations in the workspace root and then in each of its parent directories, and only considers the first one that exists:
+2. The one in the workspace, unless `tsserver.ignoreWorkspaceVersion` is enabled. The server checks the following locations in the workspace root and then in each of its parent directories, and only considers the first one that exists:
     - `node_modules/typescript/lib`
     - `.vscode/pnpify/typescript/lib`
     - `.yarn/sdks/typescript/lib`
@@ -128,7 +130,9 @@ The server uses the first valid TypeScript installation that it finds, in this o
 
 The `tsserver.js` file of the selected installation is executed when the server is initialized, so using the workspace version means executing code from the workspace. Only start the server in [workspaces that you trust](../README.md#workspace-trust).
 
-To use a specific installation instead of the one in the workspace, set `tsserver.path` to an absolute path of an installation outside of the workspace. If the path is not valid, the server logs a warning and continues with the workspace lookup. Setting `tsserver.fallbackPath` doesn't prevent the workspace version from being used.
+To prevent the workspace version from being used, enable `tsserver.ignoreWorkspaceVersion`. The server then only considers `tsserver.path`, `tsserver.fallbackPath` and the installation that it resolves itself, and fails to initialize if none of them is valid.
+
+Setting only `tsserver.path` is not enough to guarantee that, because the server logs a warning and continues with the workspace lookup if the path is not valid. Setting only `tsserver.fallbackPath` doesn't prevent the workspace version from being used either.
 
 ### `preferences` options
 

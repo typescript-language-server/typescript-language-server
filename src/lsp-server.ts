@@ -167,6 +167,7 @@ export class LspServer {
         const { version: typescriptVersion, unusableWorkspaceVersions } = this.findTypescriptVersion(
             tsserver?.path,
             tsserver?.fallbackPath,
+            tsserver?.ignoreWorkspaceVersion ?? false,
         );
         if (typescriptVersion) {
             this.options.lspClient.logMessage({
@@ -184,6 +185,10 @@ export class LspServer {
         } else if (unusableWorkspaceVersions.length) {
             throw Error(
                 `${describeUnusableWorkspaceVersions(unusableWorkspaceVersions)} No other valid TypeScript installation was found. Exiting.`,
+            );
+        } else if (tsserver?.ignoreWorkspaceVersion) {
+            throw Error(
+                'Could not find a valid TypeScript installation. The TypeScript of the workspace is ignored due to the `tsserver.ignoreWorkspaceVersion` setting. Please ensure that a valid `tsserver.path` is specified. Exiting.',
             );
         } else {
             throw Error(
@@ -465,6 +470,7 @@ export class LspServer {
     private findTypescriptVersion(
         userTsserverPath: string | undefined,
         fallbackTsserverPath: string | undefined,
+        ignoreWorkspaceVersion: boolean,
     ): FindTypescriptVersionResult {
         const typescriptVersionProvider = new TypeScriptVersionProvider(userTsserverPath, this.logger);
         // Workspace TypeScript installations that provide no tsserver.js.
@@ -481,7 +487,7 @@ export class LspServer {
             );
         }
         // Workspace version.
-        if (this.workspaceRoot) {
+        if (this.workspaceRoot && !ignoreWorkspaceVersion) {
             const workspaceVersion = typescriptVersionProvider.getWorkspaceVersion([this.workspaceRoot]);
             unusableWorkspaceVersions = workspaceVersion.unusable;
             if (workspaceVersion.version) {
