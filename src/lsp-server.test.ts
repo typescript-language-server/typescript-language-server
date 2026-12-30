@@ -977,6 +977,79 @@ describe('diagnostics', () => {
         expect(diagnosticsForDoc2!.diagnostics).toHaveLength(1);
     });
 
+    it('can disable JavaScript validation independently and restore diagnostics on a settings change', async () => {
+        const js = {
+            uri: uri('validation.js'),
+            languageId: 'javascript',
+            version: 1,
+            text: 'const value: string = "a";',
+        };
+        const ts = {
+            uri: uri('validation.ts'),
+            languageId: 'typescript',
+            version: 1,
+            text: 'export const value: string = 42;',
+        };
+
+        server.updateWorkspaceSettings({ javascript: { validate: { enable: false } } });
+        try {
+            await openDocumentAndWaitForDiagnostics(server, js);
+            await openDocumentAndWaitForDiagnostics(server, ts);
+            expect(diagnostics.get(js.uri)?.diagnostics).toEqual([]);
+            expect(diagnostics.get(ts.uri)?.diagnostics.some(d => d.code === 2322)).toBe(true);
+
+            server.updateWorkspaceSettings({ typescript: { validate: { enable: false } } });
+            expect(diagnostics.get(js.uri)?.diagnostics.some(d => d.code === 8010)).toBe(true);
+            expect(diagnostics.get(ts.uri)?.diagnostics).toEqual([]);
+
+            server.updateWorkspaceSettings({ diagnostics: { ignoredCodes: [8010, 2322] } });
+            expect(diagnostics.get(ts.uri)?.diagnostics).toEqual([]);
+            server.updateWorkspaceSettings({ diagnostics: { ignoredCodes: [8010, 8010] } });
+            expect(diagnostics.get(ts.uri)?.diagnostics.some(d => d.code === 2322)).toBe(true);
+            expect(diagnostics.get(js.uri)?.diagnostics).toEqual([]);
+        } finally {
+            server.updateWorkspaceSettings({});
+        }
+    });
+
+    it('can show style errors as warnings without changing other errors', async () => {
+        const doc = {
+            uri: uri('diagnostic-options', 'unused.ts'),
+            languageId: 'typescript',
+            version: 1,
+            text: readContents(filePath('diagnostic-options', 'unused.ts')),
+        };
+        const severity = (code: number) => diagnostics.get(doc.uri)?.diagnostics.find(d => d.code === code)?.severity;
+        await openDocumentAndWaitForDiagnostics(server, doc);
+        expect(severity(6133)).toBe(lsp.DiagnosticSeverity.Error);
+        try {
+            server.updateWorkspaceSettings({ typescript: { reportStyleChecksAsWarnings: true } });
+            expect(severity(6133)).toBe(lsp.DiagnosticSeverity.Warning);
+            expect(severity(2322)).toBe(lsp.DiagnosticSeverity.Error);
+        } finally {
+            server.updateWorkspaceSettings({});
+        }
+        expect(severity(6133)).toBe(lsp.DiagnosticSeverity.Error);
+    });
+
+    it('leaves style suggestions as hints', async () => {
+        const doc = {
+            uri: uri('styleHint.ts'),
+            languageId: 'typescript',
+            version: 1,
+            text: 'export function getValue() { const unused = 1; return 42; }',
+        };
+        server.updateWorkspaceSettings({ typescript: { reportStyleChecksAsWarnings: true } });
+        try {
+            await openDocumentAndWaitForDiagnostics(server, doc);
+            const hint = diagnostics.get(doc.uri)?.diagnostics.find(d => d.code === 6133);
+            expect(hint?.severity).toBe(lsp.DiagnosticSeverity.Hint);
+            expect(hint?.tags).toContain(lsp.DiagnosticTag.Unnecessary);
+        } finally {
+            server.updateWorkspaceSettings({});
+        }
+    });
+
     it('code 6133 (ununsed variable) is ignored', async () => {
         server.updateWorkspaceSettings({
             diagnostics: {

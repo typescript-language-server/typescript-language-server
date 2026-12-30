@@ -5,8 +5,11 @@
  * You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import type * as lsp from 'vscode-languageserver';
+import * as lsp from 'vscode-languageserver';
 import debounce from 'p-debounce';
+import type FileConfigurationManager from './features/fileConfigurationManager.js';
+import type { WorkspaceConfigurationLanguageOptions } from './features/fileConfigurationManager.js';
+import * as errorCodes from './utils/errorCodes.js';
 import type { Logger } from './utils/logger.js';
 import { toDiagnostic } from './protocol-translation.js';
 import type { SupportedFeatures } from './ts-protocol.js';
@@ -16,6 +19,9 @@ import { ClientCapability, type ITypeScriptServiceClient } from './typescriptSer
 
 class FileDiagnostics {
     private closed = false;
+    private enabled = true;
+    private reportStyleChecksAsWarnings = false;
+    private ignoredCodes?: ReadonlySet<number>;
     private readonly diagnosticsPerKind = new Map<DiagnosticKind, ts.server.protocol.Diagnostic[]>();
     private readonly firePublishDiagnostics = debounce(() => this.publishDiagnostics(), 50);
 
@@ -25,6 +31,24 @@ class FileDiagnostics {
         protected readonly client: ITypeScriptServiceClient,
         protected readonly features: SupportedFeatures,
     ) {}
+
+    public configure(settings: WorkspaceConfigurationLanguageOptions, ignoredCodes: ReadonlySet<number>): void {
+        const enabled = settings.validate?.enable ?? true;
+        const warnings = settings.reportStyleChecksAsWarnings ?? false;
+        if (
+            this.enabled === enabled &&
+            this.reportStyleChecksAsWarnings === warnings &&
+            this.ignoredCodes === ignoredCodes
+        ) {
+            return;
+        }
+        this.enabled = enabled;
+        this.reportStyleChecksAsWarnings = warnings;
+        this.ignoredCodes = ignoredCodes;
+        if (this.diagnosticsPerKind.size) {
+            this.publishDiagnostics();
+        }
+    }
 
     public update(kind: DiagnosticKind, diagnostics: ts.server.protocol.Diagnostic[]): void {
         if (this.diagnosticsPerKind.get(kind)?.length === 0 && diagnostics.length === 0) {
@@ -45,10 +69,26 @@ class FileDiagnostics {
     }
 
     public getDiagnostics(): lsp.Diagnostic[] {
+        if (!this.enabled) {
+            return [];
+        }
         const result: lsp.Diagnostic[] = [];
         for (const diagnostics of this.diagnosticsPerKind.values()) {
             for (const diagnostic of diagnostics) {
-                result.push(toDiagnostic(diagnostic, this.client, this.features));
+                // Keep the original diagnostics so settings changes take effect without an edit.
+                if (diagnostic.code !== undefined && this.ignoredCodes?.has(diagnostic.code)) {
+                    continue;
+                }
+                const converted = toDiagnostic(diagnostic, this.client, this.features);
+                if (
+                    this.reportStyleChecksAsWarnings &&
+                    diagnostic.category === 'error' &&
+                    diagnostic.code !== undefined &&
+                    errorCodes.styleCheckCodes.has(diagnostic.code)
+                ) {
+                    converted.severity = lsp.DiagnosticSeverity.Warning;
+                }
+                result.push(converted);
             }
         }
         return result;
@@ -83,6 +123,7 @@ export class DiagnosticsManager {
         protected readonly client: ITypeScriptServiceClient,
         protected readonly features: SupportedFeatures,
         protected readonly logger: Logger,
+        private readonly fileConfigurationManager: FileConfigurationManager,
     ) {}
 
     updateDiagnostics(kind: DiagnosticKind, file: string, diagnostics: ts.server.protocol.Diagnostic[]): void {
@@ -93,19 +134,35 @@ export class DiagnosticsManager {
             return;
         }
 
-        if (this.ignoredDiagnosticCodes.size) {
-            diagnostics = diagnostics.filter(diagnostic => !this.isDiagnosticIgnored(diagnostic));
-        }
-
         const uri = this.client.toResourceUri(file);
-        const diagnosticsForFile =
-            this.diagnostics.get(uri) || new FileDiagnostics(uri, this.publishDiagnostics, this.client, this.features);
+        const diagnosticsForFile = this.diagnostics.get(uri) || this.createFileDiagnostics(uri);
         diagnosticsForFile.update(kind, diagnostics);
-        this.diagnostics.set(uri, diagnosticsForFile);
     }
 
-    updateIgnoredDiagnosticCodes(ignoredCodes: readonly number[]): void {
-        this.ignoredDiagnosticCodes = new Set(ignoredCodes);
+    updateConfiguration(): void {
+        const codes = new Set(this.fileConfigurationManager.workspaceConfiguration.diagnostics?.ignoredCodes);
+        if (
+            codes.size !== this.ignoredDiagnosticCodes.size ||
+            [...codes].some(code => !this.ignoredDiagnosticCodes.has(code))
+        ) {
+            this.ignoredDiagnosticCodes = codes;
+        }
+        for (const [uri, diagnostics] of this.diagnostics) {
+            this.configureFile(uri, diagnostics);
+        }
+    }
+
+    private createFileDiagnostics(uri: string): FileDiagnostics {
+        const diagnostics = new FileDiagnostics(uri, this.publishDiagnostics, this.client, this.features);
+        this.configureFile(uri, diagnostics);
+        this.diagnostics.set(uri, diagnostics);
+        return diagnostics;
+    }
+
+    private configureFile(uri: string, diagnostics: FileDiagnostics): void {
+        const document = this.client.toOpenDocument(uri, { suppressAlertOnFailure: true });
+        const settings = document ? this.fileConfigurationManager.getWorkspacePreferencesForFile(document) : {};
+        diagnostics.configure(settings, this.ignoredDiagnosticCodes);
     }
 
     public getDiagnosticsForFile(file: string): lsp.Diagnostic[] {
@@ -149,14 +206,9 @@ export class DiagnosticsManager {
         if (diagnosticsForFile) {
             diagnosticsForFile.onDidClose();
         }
-        diagnosticsForFile = new FileDiagnostics(uri, this.publishDiagnostics, this.client, this.features);
-        this.diagnostics.set(uri, diagnosticsForFile);
+        diagnosticsForFile = this.createFileDiagnostics(uri);
         // Normally diagnostics are delayed by 300ms. This will trigger immediate request.
         this.client.requestDiagnosticsForTesting();
         await diagnosticsForFile.waitForDiagnosticsForTesting();
-    }
-
-    private isDiagnosticIgnored(diagnostic: ts.server.protocol.Diagnostic): boolean {
-        return diagnostic.code !== undefined && this.ignoredDiagnosticCodes.has(diagnostic.code);
     }
 }

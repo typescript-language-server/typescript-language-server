@@ -246,6 +246,13 @@ Some of the preferences can be controlled through the `workspace/didChangeConfig
 [language].implementationsCodeLens.enabled: boolean;
 [language].referencesCodeLens.enabled: boolean;
 [language].referencesCodeLens.showOnAllFunctions: boolean;
+// Diagnostics preferences
+// Display style errors (6133, 6138, 6192, 6196, 7027, 7028, 7029, 7030) as warnings.
+// Existing hints and unrelated errors keep their severity. Defaults to false.
+[language].reportStyleChecksAsWarnings: boolean;
+// Set to false to hide diagnostics for this language, including its JSX or TSX files.
+// Other features such as completions remain available. Defaults to true.
+[language].validate.enable: boolean;
 
 /**
  * Complete functions with their parameter signature.
