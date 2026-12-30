@@ -14,3 +14,13 @@ export const incorrectlyImplementsInterface = new Set([2420]);
 export const cannotFindName = new Set([2552, 2304]);
 export const extendsShouldBeImplements = new Set([2689]);
 export const asyncOnlyAllowedInAsyncFunctions = new Set([1308]);
+
+export const styleCheckCodes = new Set([
+    ...variableDeclaredButNeverUsed,
+    ...propertyDeclaretedButNeverUsed,
+    ...allImportsAreUnused,
+    ...unreachableCode,
+    ...unusedLabel,
+    ...fallThroughCaseInSwitch,
+    ...notAllCodePathsReturnAValue,
+]);

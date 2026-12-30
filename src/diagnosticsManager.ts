@@ -9,15 +9,13 @@ import * as lsp from 'vscode-languageserver';
 import debounce from 'p-debounce';
 import type FileConfigurationManager from './features/fileConfigurationManager.js';
 import type { WorkspaceConfigurationLanguageOptions } from './features/fileConfigurationManager.js';
+import * as errorCodes from './utils/errorCodes.js';
 import type { Logger } from './utils/logger.js';
 import { toDiagnostic } from './protocol-translation.js';
 import type { SupportedFeatures } from './ts-protocol.js';
 import type { ts } from './ts-protocol.js';
 import { DiagnosticKind } from './ts-client.js';
 import { ClientCapability, type ITypeScriptServiceClient } from './typescriptService.js';
-
-// Unused declarations/imports, unreachable code, unused labels, switch fallthrough and missing returns.
-const styleCheckCodes = new Set([6133, 6138, 6192, 6196, 7027, 7028, 7029, 7030]);
 
 class FileDiagnostics {
     private closed = false;
@@ -86,7 +84,7 @@ class FileDiagnostics {
                     this.reportStyleChecksAsWarnings &&
                     diagnostic.category === 'error' &&
                     diagnostic.code !== undefined &&
-                    styleCheckCodes.has(diagnostic.code)
+                    errorCodes.styleCheckCodes.has(diagnostic.code)
                 ) {
                     converted.severity = lsp.DiagnosticSeverity.Warning;
                 }
